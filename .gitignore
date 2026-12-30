@@ -1,0 +1,9 @@
+# Cấu hình công cụ cục bộ, không đưa lên GitHub
+.claude/
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bản đồ · Liquid Glass</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%232563eb'/%3E%3Ccircle cx='12' cy='12' r='4' fill='white'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/glass.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Bảng tìm kiếm và chỉ đường -->
+  <aside class="glass panel" id="panel" aria-label="Tìm kiếm và chỉ đường">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Bản đồ</h1>
+        <p>Tìm địa điểm và chỉ đường</p>
+      </div>
+      <button class="panel-toggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="panelBody" title="Thu gọn bảng" aria-label="Thu gọn bảng">
+        <svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </header>
+
+    <div class="panel-body" id="panelBody">
+    <div class="route-fields">
+      <div class="field">
+        <span class="dot dot-a" aria-hidden="true"></span>
+        <input id="origin" placeholder="Điểm đi" autocomplete="off" aria-label="Điểm đi" />
+        <button class="icon-btn" id="useLocation" type="button" title="Dùng vị trí của tôi" aria-label="Dùng vị trí của tôi">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+      </div>
+      <ul class="suggest" id="originSuggest" hidden></ul>
+
+      <div class="field">
+        <span class="dot dot-b" aria-hidden="true"></span>
+        <input id="destination" placeholder="Điểm đến" autocomplete="off" aria-label="Điểm đến" />
+      </div>
+      <ul class="suggest" id="destinationSuggest" hidden></ul>
+    </div>
+
+    <div class="seg" role="radiogroup" aria-label="Phương tiện">
+      <button type="button" role="radio" data-mode="motorcycle" aria-checked="true">Xe máy</button>
+      <button type="button" role="radio" data-mode="car" aria-checked="false">Ô tô</button>
+      <button type="button" role="radio" data-mode="walk" aria-checked="false">Đi bộ</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="routeBtn" type="button">Chỉ đường</button>
+      <button class="btn btn-ghost" id="clearBtn" type="button">Xoá</button>
+    </div>
+
+    <div class="result" id="result" hidden>
+      <div class="result-head">
+        <div>
+          <strong id="resultDist"></strong>
+          <span id="resultTime"></span>
+        </div>
+        <span class="pill" id="resultMode"></span>
+      </div>
+      <details class="steps-wrap" id="stepsWrap">
+        <summary id="stepsSummary">Xem từng bước</summary>
+        <ol class="steps" id="steps"></ol>
+      </details>
+    </div>
+    </div>
+  </aside>
+
+  <!-- Nút mở lại bảng khi đã thu gọn -->
+  <button class="glass panel-open" id="panelOpen" type="button" hidden title="Mở bảng" aria-label="Mở bảng tìm kiếm và chỉ đường">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+  </button>
+
+  <!-- Thanh công cụ bên phải -->
+  <nav class="glass toolbar" aria-label="Công cụ bản đồ">
+    <button class="tool" id="zoomIn" type="button" title="Phóng to" aria-label="Phóng to">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="tool" id="zoomOut" type="button" title="Thu nhỏ" aria-label="Thu nhỏ">
+      <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+    </button>
+    <span class="tool-sep" aria-hidden="true"></span>
+    <button class="tool" id="locate" type="button" title="Vị trí của tôi" aria-label="Vị trí của tôi">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
+    <button class="tool" id="satellite" type="button" aria-pressed="false" title="Ảnh vệ tinh" aria-label="Bật ảnh vệ tinh">
+      <svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+    </button>
+  </nav>
+
+  <div class="glass toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
